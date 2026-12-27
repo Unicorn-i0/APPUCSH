@@ -132,6 +132,31 @@ function vistaNotas() {
     tarjetas.length ? tarjetas : el('p', { textContent: 'Agrega un ramo para calcular tus notas.' })];
 }
 
+// Agrega o quita una sección del horario del buscacursos sin cambiar de pestaña
+const enHorario = (sigla, id) => !!$('busca').contentWindow.eval?.('typeof horarioSeleccionado !== "undefined" ? horarioSeleccionado : []')
+  .some(c => c.sigla === sigla && c.seccionId === id);
+function botonSumar(sigla, seccion) {
+  const b = el('button', { className: 'sumar' });
+  b.dataset.sigla = sigla; b.dataset.id = seccion.id;
+  pintar(b);
+  b.onclick = () => {
+    const w = $('busca').contentWindow;
+    if (!w.crearOpcionSeccion) { alert('El buscacursos aún está cargando. Intenta de nuevo.'); return; }
+    if (enHorario(sigla, seccion.id)) w.removeCourse(sigla, seccion.id);
+    // Usa el mismo botón del buscacursos: avisa topes y reemplaza otra sección del ramo
+    else w.crearOpcionSeccion(datosCursos.find(c => c.sigla === sigla), seccion, '', '').querySelector('button').click();
+    document.querySelectorAll('.sumar').forEach(pintar);
+  };
+  return b;
+}
+function pintar(b) {
+  const esta = enHorario(b.dataset.sigla, b.dataset.id);
+  b.textContent = esta ? '✓' : '+';
+  b.title = esta ? 'Quitar del horario' : 'Agregar al horario';
+  b.ariaLabel = `${b.title}: ${b.dataset.sigla}, sección ${b.dataset.id}`;
+  b.ariaPressed = String(esta);
+}
+
 function vistaRecomendados() {
   const oferta = new Map(datosCursos.map(c => [c.sigla, c]));
   const libres = cursosDB.filter(c => !estado.aprobados.includes(c.id) && !faltantes(c).length);
@@ -145,13 +170,14 @@ function vistaRecomendados() {
     return el('article', { className: 'caja' },
       el('h3', { textContent: titulo(c) }),
       el('details', {}, el('summary', { textContent: `${secciones.length} ${secciones.length === 1 ? 'sección' : 'secciones'} en el buscacursos` }),
-        el('ul', {}, secciones.map(x => el('li', {},
+        el('ul', { className: 'secciones' }, secciones.map(x => el('li', {}, el('div', {},
           el('strong', { textContent: `Sección ${x.id}: ${x.profesor || 'Sin profesor informado'}` }),
           el('div', { textContent: x.horario.map(h => `${h.dia} ${h.inicio}-${h.fin}`).join('; ') || 'Sin horario informado' }),
-          el('small', { textContent: x.carrera || '' }))))),
+          el('small', { textContent: x.carrera || '' })), botonSumar(c.id, x))))),
       el('button', { textContent: 'Armar horario', onclick: () => verCurso(c.id) }));
   };
   return [el('h1', { textContent: 'Ramos que puedes tomar' }),
+    el('button', { textContent: 'Ver mi horario', onclick: () => { activa = 'Buscacursos'; dibujar(); } }),
     el('h2', { textContent: `Con oferta este semestre (${ofrecidos.length})` }), ofrecidos.map(tarjeta),
     genericos.length ? [el('h2', { textContent: 'Formación general y optativos' }), el('div', { className: 'caja fila' },
       el('span', { className: 'nombre', textContent: `Tienes ${genericos.length} cupos pendientes de este tipo.` }),
