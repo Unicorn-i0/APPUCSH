@@ -183,8 +183,7 @@ function vistaRecomendados() {
       conSecciones(secciones.length, el('ul', { className: 'secciones' }, secciones.map(x => el('li', {}, el('div', {},
           el('strong', { textContent: `Sección ${x.id}: ${x.profesor || 'Sin profesor informado'}` }),
           el('div', { textContent: x.horario.map(h => `${h.dia} ${h.inicio}-${h.fin}`).join('; ') || 'Sin horario informado' }),
-          el('small', { textContent: x.carrera || '' })), botonSumar(c.id, x))))),
-      el('button', { textContent: 'Armar horario', onclick: () => verCurso(c.id) }));
+          el('small', { textContent: x.carrera || '' })), botonSumar(c.id, x))))));
   };
   return [el('h1', { textContent: 'Ramos que puedes tomar' }),
     el('button', { textContent: 'Ver mi horario', onclick: () => { activa = 'Buscacursos'; dibujar(); } }),
