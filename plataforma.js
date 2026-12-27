@@ -33,6 +33,7 @@ function abrir() {
   $('acceso').hidden = true; $('salir').hidden = false;
   $('nav').replaceChildren(...PESTANAS.map(p => el('button', { textContent: p, onclick: () => { activa = p; dibujar(); } })));
   dibujar();
+  restaurarHorario();
 }
 
 function faltantes(c) {
@@ -245,10 +246,31 @@ function dibujar() {
   if (x) document.querySelector('.malla')?.scrollTo(x, 0);
 }
 
+// El horario se restaura una vez y luego se guarda con cada cambio
+let restaurado = false;
+function restaurarHorario() {
+  const w = $('busca').contentWindow;
+  if (restaurado || !estado || !w?.addCourseToSchedule) return;
+  for (const h of estado.horario || []) {
+    const curso = datosCursos.find(c => c.sigla === h.sigla);
+    const seccion = curso?.secciones.find(x => x.id === h.id);
+    if (seccion) w.addCourseToSchedule(curso, seccion);
+  }
+  const original = w.renderSelectedList;
+  w.renderSelectedList = () => {
+    original();
+    estado.horario = w.eval('horarioSeleccionado').map(c => ({ sigla: c.sigla, id: c.seccionId }));
+    guardar();
+  };
+  restaurado = true;
+  dibujar();
+}
+
 // El buscacursos se muestra sin su encabezado y se adapta a pantallas angostas
 function ajustarBusca() {
   const d = $('busca').contentDocument;
   d?.head.append(el('style', { textContent: 'header{display:none}body{background:#f6f5f2}.controls>h2,.schedule-view>h2,.profesor-label,#schedule-table th{color:#2f5d62}#schedule-table th{background:#e6eeed}.section-btn{background:#2f5d62}@media(max-width:1000px){body{overflow:auto;height:auto}.container{flex-direction:column;overflow:visible;flex:none}.controls{width:100%;overflow:visible}.schedule-view{flex:none;overflow-x:auto}#schedule-table{min-width:640px}}' }));
+  restaurarHorario();
 }
 $('busca').addEventListener('load', ajustarBusca);
 if ($('busca').contentDocument?.readyState === 'complete') ajustarBusca();
