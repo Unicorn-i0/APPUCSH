@@ -54,7 +54,7 @@ function vistaMalla() {
           estado.aprobados = ok ? estado.aprobados.filter(x => x !== c.id) : [...estado.aprobados, c.id];
           cambiar();
         }
-      }, c.nombre, el('small', { textContent: `${c.id}, ${c.creditos} créditos. ${ok ? 'Aprobado' : f.length ? 'Requiere ' + f.join(', ') : 'Disponible'}` }));
+      }, c.nombre, el('small', { textContent: `${c.id}, ${c.creditos} cr. ${ok ? '✓ Aprobado' : f.length ? 'Requiere ' + f.join(', ') : 'Disponible'}` }));
     })));
   return [el('h1', { textContent: `Malla: ${total} créditos aprobados` }), el('div', { className: 'malla' }, columnas)];
 }
@@ -145,7 +145,8 @@ function botonSumar(sigla, seccion) {
     if (enHorario(sigla, seccion.id)) w.removeCourse(sigla, seccion.id);
     // Usa el mismo botón del buscacursos: avisa topes y reemplaza otra sección del ramo
     else w.crearOpcionSeccion(datosCursos.find(c => c.sigla === sigla), seccion, '', '').querySelector('button').click();
-    document.querySelectorAll('.sumar').forEach(pintar);
+    dibujar();
+    document.querySelector(`.sumar[data-sigla="${sigla}"]`)?.focus({ preventScroll: true });
   };
   return b;
 }
@@ -157,6 +158,10 @@ function pintar(b) {
   b.ariaPressed = String(esta);
 }
 
+// Con una sola sección se muestra directo; con varias, dentro de un desplegable
+const conSecciones = (n, lista) => n === 1 ? lista
+  : el('details', {}, el('summary', { textContent: `${n} secciones en el buscacursos` }), lista);
+
 function vistaRecomendados() {
   const oferta = new Map(datosCursos.map(c => [c.sigla, c]));
   const libres = cursosDB.filter(c => !estado.aprobados.includes(c.id) && !faltantes(c).length);
@@ -167,10 +172,15 @@ function vistaRecomendados() {
   const titulo = c => `${c.nombre} (${c.id}, semestre ${c.semestre}, ${c.creditos} créditos)`;
   const tarjeta = c => {
     const secciones = oferta.get(c.id).secciones;
+    // Ramo ya agregado: queda en una línea, con la sección elegida
+    const elegida = secciones.find(x => enHorario(c.id, x.id));
+    if (elegida) return el('article', { className: 'caja compacta' },
+      el('div', {}, el('strong', { textContent: c.nombre }),
+        el('small', { textContent: `Sección ${elegida.id}: ${elegida.horario.map(h => `${h.dia} ${h.inicio}-${h.fin}`).join('; ')}` })),
+      botonSumar(c.id, elegida));
     return el('article', { className: 'caja' },
       el('h3', { textContent: titulo(c) }),
-      el('details', {}, el('summary', { textContent: `${secciones.length} ${secciones.length === 1 ? 'sección' : 'secciones'} en el buscacursos` }),
-        el('ul', { className: 'secciones' }, secciones.map(x => el('li', {}, el('div', {},
+      conSecciones(secciones.length, el('ul', { className: 'secciones' }, secciones.map(x => el('li', {}, el('div', {},
           el('strong', { textContent: `Sección ${x.id}: ${x.profesor || 'Sin profesor informado'}` }),
           el('div', { textContent: x.horario.map(h => `${h.dia} ${h.inicio}-${h.fin}`).join('; ') || 'Sin horario informado' }),
           el('small', { textContent: x.carrera || '' })), botonSumar(c.id, x))))),
