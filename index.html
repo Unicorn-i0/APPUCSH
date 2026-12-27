@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi carrera UCSH</title><link rel="stylesheet" href="plataforma.css"></head><body>
+<header><strong>Mi carrera UCSH</strong><nav id="nav"></nav><span id="estado" role="status"></span><button id="salir" hidden>Salir</button></header>
+<section id="acceso" class="caja">
+  <h1>Tu malla, tus notas y tu horario</h1>
+  <form id="login">
+    <label>Correo<input type="email" id="correo" required autocomplete="email"></label>
+    <label>Contraseña<input type="password" id="clave" required minlength="8" autocomplete="current-password"></label>
+    <button class="primario">Entrar</button> <button type="button" id="crear">Crear cuenta</button>
+  </form>
+  <button id="invitado">Probar sin cuenta (se guarda solo en este navegador)</button>
+  <p>Otros usuarios no pueden ver tus notas. El administrador tiene acceso técnico a la base de datos, pero no las revisará salvo para soporte con tu autorización.</p>
+  <p id="aviso" role="alert"></p>
+</section>
+<main id="vista" hidden></main>
+<iframe id="busca" title="Buscacursos" src="buscacursos.html" hidden></iframe>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script><script src="data.js"></script><script src="malla.js"></script><script src="plataforma.js"></script>
+</body></html>
